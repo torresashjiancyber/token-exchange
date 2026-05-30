@@ -17,16 +17,12 @@ limitations under the License.
 package fingerprint
 
 import (
-	"crypto/ecdsa"
-	"crypto/elliptic"
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/hex"
 	"fmt"
 	"slices"
-
-	"filippo.io/keygen"
 
 	"github.com/Venafi/token-exchange/internal/rsagen"
 )
@@ -63,17 +59,6 @@ func (f Fingerprint) seed(secretKey [32]byte) [32]byte {
 
 func (f Fingerprint) DeriveRSASigningKey(secretKey [32]byte) (*rsa.PrivateKey, error) {
 	pk, err := rsagen.RSAChaCha(2048, f.seed(secretKey))
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate private key: %w", err)
-	}
-
-	return pk, nil
-}
-
-func (f Fingerprint) DeriveECDSASigningKey(secretKey [32]byte) (*ecdsa.PrivateKey, error) {
-	s := f.seed(secretKey)
-
-	pk, err := keygen.ECDSA(elliptic.P256(), s[:])
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate private key: %w", err)
 	}
